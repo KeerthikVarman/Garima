@@ -1,0 +1,17 @@
+{
+  "name": "Project GARIMA — Assessment & Research Platform",
+  "short_name": "GARIMA",
+  "description": "Offline-capable, privacy-preserving adolescent mental health research and supervised assessment platform.",
+  "start_url": "/platform/student",
+  "display": "standalone",
+  "background_color": "#f5f8fa",
+  "theme_color": "#0b2545",
+  "icons": [
+    {
+      "src": "/garima-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

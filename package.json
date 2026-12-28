@@ -1,0 +1,50 @@
+{
+  "name": "garima_website_",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "npm run build:backend && npm run build:frontend",
+    "build:backend": "tsc -p tsconfig.backend.json",
+    "build:frontend": "vite build",
+    "typecheck": "tsc -p tsconfig.backend.json --noEmit && tsc -p tsconfig.frontend.json --noEmit",
+    "start": "node backend/dist/main.js",
+    "dev:backend": "tsx backend/src/main.ts",
+    "dev:frontend": "vite",
+    "test:backend": "tsx --test backend/test/backend.test.ts",
+    "test:crypto": "tsx --test frontend/src/offline/encryptedStore.test.ts",
+    "test:e2e": "playwright test tests/e2e/garima.spec.ts",
+    "test": "npm run test:backend && npm run test:crypto"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.36",
+    "@astryxdesign/theme-neutral": "^0.7.36",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-express": "^12.7.6",
+    "@stylexjs/stylex": "^0.19.2",
+    "helmet": "^9.0.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.36",
+    "@playwright/test": "^1.66.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

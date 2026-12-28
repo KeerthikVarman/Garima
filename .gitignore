@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+venv/
+.venv/
+
+# Build outputs
+backend/dist/
+frontend/dist/
+
+# Local runtime databases & journals
+backend/data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Test & debug artifacts
+test-results/
+playwright-report/
+*.log
+
+# Private source proposal documents (contain investigator DOBs/contact numbers; keep local only)
+PROJECT GARIMA PROPOSAL Ver 1.0 ICMR.pdf
+GARIMA Tech Details.docx
+
+# OS & editor files
+.DS_Store
+Thumbs.db

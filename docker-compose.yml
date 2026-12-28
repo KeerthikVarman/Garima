@@ -1,0 +1,27 @@
+# Optional local PostgreSQL container for full RLS parity testing.
+# By default the Project GARIMA backend runs cleanly with Node 24 built-in node:sqlite
+# so local development and tests need zero external services.
+# Set DATABASE_URL=postgres://garima:garima_dev@localhost:5432/garima to use PostgreSQL.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: garima-postgres
+    environment:
+      POSTGRES_DB: garima
+      POSTGRES_USER: garima
+      POSTGRES_PASSWORD: garima_dev_change_me
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./backend/db/postgres/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./backend/db/postgres/002_rls_policies.sql:/docker-entrypoint-initdb.d/002_rls_policies.sql:ro
+      - garima_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U garima -d garima"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  garima_pgdata:
