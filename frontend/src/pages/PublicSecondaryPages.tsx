@@ -2,8 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Camera,
   CheckCircle2,
-  Download,
-  FileText,
   ImagePlus,
   Mail,
   MapPin,
@@ -506,10 +504,10 @@ export function ResourcesPage() {
       <section className="section">
         <div className="container">
           <div className="section-header">
-            <span className="section-kicker">Field Documentation &amp; Reference Library</span>
+            <span className="section-kicker">Field Documentation &amp; References</span>
             <h1>Gallery &amp; Research Resources</h1>
             <p className="muted">
-              A dedicated home for real photographs from school visits, educator inquiries, workshops, and project events — alongside authoritative proposal downloads and AMA references.
+              A dedicated home for real photographs from school visits, educator inquiries, workshops, and project events — alongside searchable AMA references.
             </p>
           </div>
 
@@ -611,36 +609,7 @@ export function ResourcesPage() {
             </div>
           )}
 
-          {/* Authoritative Documents */}
-          <h2 className="mt-4">Authoritative Reference Documents</h2>
-          <div className="grid grid-2 mb-4">
-            <div className="card card-accent flex justify-between items-center gap-3 flex-wrap">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <FileText size={19} color="#0f766e" aria-hidden="true" />
-                  <h3 className="mb-0">ICMR Research Proposal (v1.0)</h3>
-                </div>
-                <p className="text-sm muted mb-0">Proposal ID {PROJECT_META.proposalId} · 35 pages</p>
-              </div>
-              <a href="/api/resources/proposal-pdf" className="btn btn-primary btn-sm">
-                <Download size={15} aria-hidden="true" /> Download PDF
-              </a>
-            </div>
-            <div className="card card-navy-accent flex justify-between items-center gap-3 flex-wrap">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <FileText size={19} color="#0b2545" aria-hidden="true" />
-                  <h3 className="mb-0">Technical Architecture Baseline (v1.0)</h3>
-                </div>
-                <p className="text-sm muted mb-0">GARIMA Tech Details.docx · 25 pages</p>
-              </div>
-              <a href="/api/resources/tech-details-docx" className="btn btn-navy btn-sm">
-                <Download size={15} aria-hidden="true" /> Download DOCX
-              </a>
-            </div>
-          </div>
-
-          <h2>AMA References from ICMR Proposal ({filteredRefs.length})</h2>
+          <h2 className="mt-4">AMA References from ICMR Proposal ({filteredRefs.length})</h2>
           <input
             type="search"
             className="input mb-2"

@@ -75,7 +75,7 @@ export function HomePage() {
       to: '/resources',
       icon: FileText,
       title: 'Gallery & Resources',
-      desc: 'Real school visit & event photo gallery, proposal PDF/DOCX downloads, and AMA references.',
+      desc: 'Real school visit & event photo gallery and searchable AMA research references.',
       cta: 'Open Gallery →',
     },
     {
@@ -110,7 +110,7 @@ export function HomePage() {
               Technology &amp; Research
             </Link>
             <Link to="/resources" className="btn btn-outline-light">
-              Gallery &amp; Documents
+              Gallery &amp; References
             </Link>
           </div>
         </div>
@@ -228,12 +228,12 @@ export function HomePage() {
           </div>
           <div className="card card-navy-accent">
             <FileText size={22} color="#0b2545" aria-hidden="true" style={{ marginBottom: '0.65rem' }} />
-            <h3>Proposal Documents &amp; Gallery</h3>
+            <h3>Event Gallery &amp; References</h3>
             <p className="text-sm muted">
-              Access the submitted ICMR proposal PDF and technical baseline DOCX, or add photographs from school visits and project events.
+              Browse or upload photographs from school visits, workshops, and project events, and search the study’s AMA reference list.
             </p>
             <div className="flex flex-wrap gap-2 card-footer-action" style={{ paddingTop: '0.5rem' }}>
-              <Link to="/resources" className="btn btn-primary btn-sm">Open Gallery &amp; Documents</Link>
+              <Link to="/resources" className="btn btn-primary btn-sm">Open Gallery &amp; References</Link>
               <Link to="/contact" className="btn btn-outline btn-sm">Contact Coordinating Hub</Link>
             </div>
           </div>
