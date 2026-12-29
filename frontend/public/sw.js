@@ -1,6 +1,6 @@
 // Project GARIMA Service Worker
 // SAFETY RULE: Never cache authenticated /api/* clinical or student response payloads.
-const CACHE_NAME = 'garima-shell-v2';
+const CACHE_NAME = 'garima-shell-v3';
 const SHELL_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/garima-icon.svg'];
 
 self.addEventListener('install', (event) => {

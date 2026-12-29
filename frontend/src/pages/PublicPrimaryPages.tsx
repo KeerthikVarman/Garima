@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Calendar,
@@ -9,17 +9,11 @@ import {
   Users,
   X,
   Stethoscope,
-  Cpu,
-  BookOpen,
-  Building2,
-  ShieldCheck,
-  FileText,
 } from 'lucide-react';
 import {
   INSTRUMENTS,
   INVESTIGATORS,
   Investigator,
-  KEY_CONTEXT_STATS,
   PRIOR_PILOT_STUDY,
   PROJECT_META,
   TIMELINE_ITEMS,
@@ -35,6 +29,16 @@ import {
 import { Breadcrumbs } from '../components/SiteLayout';
 import { Link } from '../components/Router';
 import { DiagramSvg } from '../components/ArchitectureDiagrams';
+import { ProjectStatsDashboard } from '../components/ProjectStatsDashboard';
+import { STAFF_PROFILES } from '../data/staffTasksData';
+import {
+  EventActivityControls,
+  EventProgressStatus,
+  TimelineFeedbackItem,
+  TimelineUploadItem,
+  eventStatusBadgeClass,
+} from '../components/EventActivityControls';
+import { apiRequest } from '../lib/api';
 
 // Strictly technical diagrams only for /architecture
 const TECHNICAL_DIAGRAMS = GALLERY_DIAGRAMS.filter((d) =>
@@ -42,67 +46,42 @@ const TECHNICAL_DIAGRAMS = GALLERY_DIAGRAMS.filter((d) =>
 );
 
 export function HomePage() {
-  const exploreCards = [
-    {
-      to: '/timeline',
-      icon: Calendar,
-      title: 'Events & Planned Activities',
-      desc: 'Month-by-month breakdown of what Project GARIMA is going to do across Years 1, 2, and 3.',
-      cta: 'View Upcoming Plan →',
-    },
-    {
-      to: '/architecture',
-      icon: Cpu,
-      title: 'Technology & Research Hub',
-      desc: 'One tabbed hub covering platform architecture, medical research, modules, methodology, institutions, and ethics.',
-      cta: 'Open Hub →',
-    },
-    {
-      to: '/team',
-      icon: Users,
-      title: 'Investigators & Team',
-      desc: 'Principal Investigator, Co-Investigators, and clinical research team across SMVMCH, MIT, JIPMER, and DMHP.',
-      cta: 'Meet the Team →',
-    },
-    {
-      to: '/platform',
-      icon: ShieldCheck,
-      title: 'Platform Workflow',
-      desc: 'How sign-in, MFA, offline encrypted assessments, masked teacher alerts, and clinical referrals work.',
-      cta: 'See Workflow →',
-    },
-    {
-      to: '/resources',
-      icon: FileText,
-      title: 'Gallery & Resources',
-      desc: 'Real school visit & event photo gallery and searchable AMA research references.',
-      cta: 'Open Gallery →',
-    },
-    {
-      to: '/contact',
-      icon: Building2,
-      title: 'Contact',
-      desc: 'Submit a research inquiry or reach the central coordinating hub at SMVMCH and MIT.',
-      cta: 'Contact Team →',
-    },
-  ];
-
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <div className="flex flex-wrap gap-2 items-center mb-2">
-            <span className="badge badge-dark">ICMR Proposal: {PROJECT_META.proposalId}</span>
-            <span className="badge badge-dark">36-Month Proposed Study</span>
-          </div>
-          <h1>Project GARIMA</h1>
-          <p className="lead" style={{ fontWeight: 600, color: '#ffffff', marginBottom: '0.75rem', fontSize: '1.16rem' }}>
+      <section className="page-hero" style={{ textAlign: 'center', padding: '4.1rem 0 3.5rem' }}>
+        <div className="container" style={{ maxWidth: 920 }}>
+          <h1
+            style={{
+              fontSize: 'clamp(2.4rem, 5.5vw, 3.6rem)',
+              letterSpacing: '0.015em',
+              marginBottom: '0.65rem',
+            }}
+          >
+            Project GARIMA
+          </h1>
+          <p
+            style={{
+              fontFamily: 'var(--g-font-heading)',
+              fontWeight: 600,
+              color: '#5eead4',
+              fontSize: 'clamp(1.06rem, 2.1vw, 1.38rem)',
+              marginBottom: '0.85rem',
+            }}
+          >
             Gamified Adolescent Role-play Intervention for Mental Health Awareness
           </p>
-          <p className="lead">
-            A three-year development research study across Puducherry, Villupuram, and Cuddalore combining structured, teacher-led experiential sessions with a secure digital platform.
+          <p
+            className="lead"
+            style={{
+              maxWidth: 780,
+              margin: '0 auto',
+              color: '#e2ecf5',
+              lineHeight: 1.62,
+            }}
+          >
+            Development, Validation, and Pilot Testing of a Tech-Enabled Experiential Intervention for Mental Health Seeking &amp; Navigation among Adolescents.
           </p>
-          <div className="flex flex-wrap gap-2 mt-3">
+          <div className="flex flex-wrap gap-2 mt-3" style={{ justifyContent: 'center' }}>
             <Link to="/timeline" className="btn btn-primary">
               View Research Plan <ArrowRight size={16} aria-hidden="true" />
             </Link>
@@ -116,145 +95,124 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="section section-white">
+      {/* Project ID, Duration & Principal Investigator Details */}
+      <section className="section section-white pi-meta-section" style={{ borderTop: 'none', borderBottom: 'none' }} aria-label="Proposal and Principal Investigator Details">
         <div className="container">
-          <div className="section-header" style={{ maxWidth: 840 }}>
-            <span className="section-kicker">Project Overview</span>
-            <h2>About Project GARIMA</h2>
-            <p style={{ fontSize: '1.03rem', color: 'var(--g-text)' }}>
-              Project GARIMA trains school teachers to deliver <strong>four structured, experiential sessions</strong> (45 minutes each) on adolescent mental health. A lightweight, offline-capable application guides session delivery, safeguards student privacy, and links students requiring clinical support to qualified specialists at DMHP Villupuram and JIPMER.
-            </p>
-          </div>
-
-          <div className="grid grid-2 gap-4 mb-4">
-            <div className="card card-accent">
-              <h3>Background &amp; Need</h3>
-              <ul className="text-sm mb-0">
-                <li>India has <strong>253 million adolescents</strong>.</li>
-                <li>The National Mental Health Survey (4 surveyed states) reports <strong>7.3% prevalence (ages 13–17)</strong> needing referral and care.</li>
-                <li>Conventional lecture-based awareness builds knowledge but rarely reduces stigma.</li>
-                <li>Stigma and low awareness continue to delay formal help-seeking among students.</li>
-              </ul>
-            </div>
-            <div className="card card-navy-accent">
-              <h3>Intervention Approach</h3>
-              <ul className="text-sm mb-0">
-                <li>Uses <strong>guided role-play and perspective-taking</strong> grounded in Empathy-Attitude-Action principles.</li>
-                <li>Scheduled within existing <strong>Value Education or PT periods</strong> with no academic disruption.</li>
-                <li>Operates <strong>offline</strong> on standard school tablets, desktops, and phones.</li>
-                <li>Builds on a published 2026 pilot study (<em>N</em> = 136, <em>Asian Journal of Psychiatry</em>) showing improved stigma outcomes over lectures.</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="grid grid-3 mb-4">
-            <div className="card">
-              <span className="badge badge-navy mb-2">Year 1 · Phase I</span>
-              <h3>Preparation &amp; Validation</h3>
-              <p className="text-sm muted mb-0">
-                Obtain ethics approvals, consult educators, and validate module content with clinical experts for cultural relevance and safety.
-              </p>
-            </div>
-            <div className="card">
-              <span className="badge badge-teal mb-2">Year 2 · Phase II</span>
-              <h3>Development &amp; Training</h3>
-              <p className="text-sm muted mb-0">
-                Develop the application with built-in safeguards, conduct usability testing (20 students, 10 teachers), and train pilot school facilitators.
-              </p>
-            </div>
-            <div className="card">
-              <span className="badge badge-slate mb-2">Year 3 · Phase III</span>
-              <h3>Pilot Study &amp; Evaluation</h3>
-              <p className="text-sm muted mb-0">
-                Deliver four weekly sessions to 150 students across 4 schools, coordinate clinical referrals, and assess outcomes at 3 and 6 months.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-3">
-            {KEY_CONTEXT_STATS.map((s) => (
-              <div className="card card-accent" key={s.label}>
-                <div className="flex justify-between items-center mb-1">
-                  <span className="stat-value">{s.value}</span>
-                  <span className={`badge ${s.status === 'Published Context' ? 'badge-navy' : 'badge-teal'}`}>{s.status}</span>
+          <div className="pi-meta-grid">
+            <div className="pi-meta-block">
+              <span className="section-kicker mb-1">ICMR Proposal Identification</span>
+              <dl className="pi-meta-dl">
+                <div>
+                  <dt>Proposal ID</dt>
+                  <dd className="mono">{PROJECT_META.proposalId}</dd>
                 </div>
-                <div className="stat-label">{s.label}</div>
-                <p className="stat-note mb-0">{s.note}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+                <div>
+                  <dt>Proposed Project Duration</dt>
+                  <dd>{PROJECT_META.durationMonths} Months (Three 12-Month Phases)</dd>
+                </div>
+                <div>
+                  <dt>Submission Date &amp; Priority Area</dt>
+                  <dd>{PROJECT_META.submissionDate} · {PROJECT_META.priorityArea}</dd>
+                </div>
+              </dl>
+            </div>
 
-      <section className="section">
-        <div className="container">
-          <div className="section-header">
-            <span className="section-kicker">Explore Project GARIMA</span>
-            <h2>Guide to Proposal Sections</h2>
-            <p className="muted">
-              Every aspect of the research, governance, and technology plan is organized below for straightforward institutional review.
-            </p>
-          </div>
-
-          <div className="grid grid-3">
-            {exploreCards.map((c) => {
-              const Icon = c.icon;
-              return (
-                <Link key={c.to} to={c.to} className="card card-hover" style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <Icon size={22} color="#0f766e" aria-hidden="true" style={{ marginBottom: '0.65rem' }} />
-                  <h3>{c.title}</h3>
-                  <p className="text-sm muted">{c.desc}</p>
-                  <span className="text-xs card-footer-action" style={{ color: 'var(--g-teal)', fontWeight: 700 }}>
-                    {c.cta}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="section section-white">
-        <div className="container grid grid-2 gap-4 items-center">
-          <div>
-            <span className="section-kicker">Expected Outcomes (Proposed)</span>
-            <h2>Anticipated Deliverables</h2>
-            <ul className="text-sm">
-              <li>A validated, usability-tested digital health prototype for school delivery.</li>
-              <li>Pilot evidence on teacher-facilitated experiential sessions for stigma reduction and help-seeking.</li>
-              <li>A documented referral pathway linking schools with DMHP Villupuram and JIPMER.</li>
-              <li>Standardized guides and protocol publications supporting future RKSK integration.</li>
-            </ul>
-          </div>
-          <div className="card card-navy-accent">
-            <FileText size={22} color="#0b2545" aria-hidden="true" style={{ marginBottom: '0.65rem' }} />
-            <h3>Event Gallery &amp; References</h3>
-            <p className="text-sm muted">
-              Browse or upload photographs from school visits, workshops, and project events, and search the study’s AMA reference list.
-            </p>
-            <div className="flex flex-wrap gap-2 card-footer-action" style={{ paddingTop: '0.5rem' }}>
-              <Link to="/resources" className="btn btn-primary btn-sm">Open Gallery &amp; References</Link>
-              <Link to="/contact" className="btn btn-outline btn-sm">Contact Coordinating Hub</Link>
+            <div className="pi-meta-block">
+              <span className="section-kicker mb-1">Principal Investigator</span>
+              <dl className="pi-meta-dl">
+                <div>
+                  <dt>Name &amp; Designation</dt>
+                  <dd>
+                    <strong>Dr. Velprashanth Venkatesan</strong> — Assistant Professor (Child &amp; Adolescent Psychiatrist)
+                  </dd>
+                </div>
+                <div>
+                  <dt>Department &amp; Institution</dt>
+                  <dd>Department of Psychiatry, Sri Manakula Vinayagar Medical College &amp; Hospital (SMVMCH)</dd>
+                </div>
+                <div>
+                  <dt>Contact</dt>
+                  <dd>
+                    <a href="mailto:mr.velprashanth@gmail.com" style={{ color: 'var(--g-teal)', fontWeight: 600 }}>
+                      mr.velprashanth@gmail.com
+                    </a>{' '}
+                    ·{' '}
+                    <a href="tel:9789908553" style={{ color: 'var(--g-navy)', fontWeight: 600, textDecoration: 'none' }}>
+                      9789908553
+                    </a>
+                  </dd>
+                </div>
+              </dl>
             </div>
           </div>
         </div>
       </section>
+
+      {/* About GARIMA — Unboxed & Concise */}
+      <section id="about-project" className="section section-white" style={{ paddingTop: '1.75rem', paddingBottom: '1.5rem', borderTop: 'none', borderBottom: 'none' }}>
+        <div className="container">
+          <h2 style={{ marginBottom: '0.75rem' }}>About GARIMA</h2>
+          <p style={{ fontSize: '1.05rem', color: 'var(--g-text)', lineHeight: 1.72, maxWidth: 960, marginBottom: 0 }}>
+            Project GARIMA is a multi-phase clinical research study addressing adolescent mental health stigma and delayed help-seeking in schools. Grounded in the Empathy–Attitude–Action model, trained teachers deliver four weekly 45-minute experiential role-play sessions in Tamil. A non-diagnostic, offline-capable digital platform supports session delivery, clinician-guided Red Flag triage (PHQ-9, GAD-7, Y-PSC), and referral linkage to DMHP Villupuram and JIPMER Puducherry.
+          </p>
+        </div>
+      </section>
+
+      {/* Aim — Unboxed, No Bullets & Concise */}
+      <section id="project-objectives" className="section section-white" style={{ paddingTop: '1.5rem', paddingBottom: '2rem', borderTop: 'none', borderBottom: 'none' }}>
+        <div className="container">
+          <h2 style={{ marginBottom: '0.75rem' }}>Aim</h2>
+          <p style={{ fontSize: '1.05rem', color: 'var(--g-text)', lineHeight: 1.72, maxWidth: 960, marginBottom: 0 }}>
+            Project GARIMA progresses across three phases: in Phase I (Year 1), identifying school barriers via teacher FGDs and validating experiential modules through expert consensus (NGT, CVI); in Phase II (Year 2), co-designing the GARIMA app with screen-time safeguards, training teachers, and assessing usability (SUS); and in Phase III (Year 3), pilot-testing across 4 schools (<em>N</em> = 150) to evaluate stigma, help-seeking at 3 and 6 months, and Red Flag referrals.
+          </p>
+        </div>
+      </section>
+
+      {/* Project Dashboard */}
+      <ProjectStatsDashboard />
     </>
   );
 }
 
 export function TimelinePage() {
   const [yearFilter, setYearFilter] = useState<'all' | 1 | 2 | 3>('all');
+  const [statusFilter, setStatusFilter] = useState<'All' | EventProgressStatus>('All');
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState<string[]>([TIMELINE_ITEMS[0].id]);
+  const [statuses, setStatuses] = useState<Record<string, EventProgressStatus>>({});
+  const [feedback, setFeedback] = useState<TimelineFeedbackItem[]>([]);
+  const [uploads, setUploads] = useState<TimelineUploadItem[]>([]);
+  const [preview, setPreview] = useState<TimelineUploadItem | null>(null);
+
+  async function loadTimelineRecords() {
+    try {
+      const data = await apiRequest<{
+        statuses: Record<string, EventProgressStatus>;
+        feedback: TimelineFeedbackItem[];
+        uploads: TimelineUploadItem[];
+      }>('/timeline/records', { token: null });
+      setStatuses(data?.statuses || {});
+      setFeedback(data?.feedback || []);
+      setUploads(data?.uploads || []);
+    } catch {
+      // keep existing state cleanly
+    }
+  }
+
+  useEffect(() => {
+    loadTimelineRecords();
+  }, []);
 
   const toggle = (id: string) => {
     setExpanded((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
+  const getStatus = (id: string): EventProgressStatus => statuses[id] || 'Pending';
+
   const filtered = useMemo(() => {
     return TIMELINE_ITEMS.filter((item) => {
       const matchYear = yearFilter === 'all' || item.year === yearFilter;
+      const matchStatus = statusFilter === 'All' || getStatus(item.id) === statusFilter;
       const q = query.trim().toLowerCase();
       const matchText =
         !q ||
@@ -262,29 +220,23 @@ export function TimelinePage() {
         item.objective.toLowerCase().includes(q) ||
         item.activities.some((a) => a.toLowerCase().includes(q)) ||
         item.deliverables.some((d) => d.toLowerCase().includes(q));
-      return matchYear && matchText;
+      return matchYear && matchStatus && matchText;
     });
-  }, [yearFilter, query]);
+  }, [yearFilter, statusFilter, query, statuses]);
 
   return (
     <>
       <Breadcrumbs trail={[{ label: 'Events & Planned Activities' }]} />
       <section className="section">
         <div className="container">
-          <div className="section-header">
-            <span className="section-kicker">36-Month Implementation Plan</span>
-            <h1>Events &amp; Planned Activities</h1>
-            <p className="muted">
-              Scheduled project milestones across Months 1–36 as outlined in the ICMR proposal. All entries represent <strong>proposed upcoming activities</strong> pending grant and ethics approvals.
-            </p>
-          </div>
+          <h1 style={{ marginBottom: '1.5rem' }}>Events &amp; Planned Activities</h1>
 
           <div className="filter-bar">
             {([
-              { id: 'all', label: 'All Planned Phases (Months 1–36)' },
-              { id: 1, label: 'Year 1 · Months 1–12' },
-              { id: 2, label: 'Year 2 · Months 13–24' },
-              { id: 3, label: 'Year 3 · Months 25–36' },
+              { id: 'all', label: 'All Years (Months 1–36)' },
+              { id: 1, label: 'Year 1 · M1–12' },
+              { id: 2, label: 'Year 2 · M13–24' },
+              { id: 3, label: 'Year 3 · M25–36' },
             ] as const).map((tab) => (
               <button
                 key={String(tab.id)}
@@ -295,7 +247,8 @@ export function TimelinePage() {
                 {tab.label}
               </button>
             ))}
-            <div style={{ marginLeft: 'auto', minWidth: 230, flex: '1 1 230px', maxWidth: 320, position: 'relative' }}>
+
+            <div style={{ marginLeft: 'auto', minWidth: 220, flex: '1 1 220px', maxWidth: 300, position: 'relative' }}>
               <Search size={15} aria-hidden="true" style={{ position: 'absolute', left: 10, top: 12, color: '#64748b' }} />
               <input
                 type="search"
@@ -309,9 +262,23 @@ export function TimelinePage() {
             </div>
           </div>
 
+          <div className="filter-bar" style={{ marginTop: '-0.75rem' }}>
+            {(['All', 'Pending', 'Ongoing', 'Completed'] as const).map((st) => (
+              <button
+                key={st}
+                type="button"
+                className={`filter-pill ${statusFilter === st ? 'active' : ''}`}
+                onClick={() => setStatusFilter(st)}
+              >
+                {st === 'All' ? 'All Statuses' : st}
+              </button>
+            ))}
+          </div>
+
           <div className="flex" style={{ flexDirection: 'column', gap: '0.9rem' }}>
             {filtered.map((item) => {
               const isOpen = expanded.includes(item.id);
+              const evStatus = getStatus(item.id);
               return (
                 <article className="timeline-item" key={item.id}>
                   <button
@@ -326,7 +293,7 @@ export function TimelinePage() {
                           <Calendar size={12} aria-hidden="true" /> Year {item.year} · {item.monthRange}
                         </span>
                         <span className="badge badge-teal">{item.phaseLabel}</span>
-                        <span className="badge badge-slate">Planned</span>
+                        <span className={eventStatusBadgeClass(evStatus)}>{evStatus}</span>
                       </div>
                       <h3 className="mb-0">{item.title}</h3>
                     </div>
@@ -356,6 +323,15 @@ export function TimelinePage() {
                           </ul>
                         </div>
                       </div>
+
+                      <EventActivityControls
+                        eventId={item.id}
+                        status={evStatus}
+                        feedbackList={feedback.filter((f) => f.eventId === item.id)}
+                        uploadsList={uploads.filter((u) => u.eventId === item.id)}
+                        onReload={loadTimelineRecords}
+                        onPreview={setPreview}
+                      />
                     </div>
                   )}
                 </article>
@@ -363,10 +339,37 @@ export function TimelinePage() {
             })}
             {filtered.length === 0 && (
               <div className="card">
-                <p className="muted mb-0">No planned activities match your search. Clear filters to view the full 36-month plan.</p>
+                <p className="muted mb-0">No events match your current filters. Clear filters to view the full 36-month plan.</p>
               </div>
             )}
           </div>
+
+          {preview && (
+            <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setPreview(null)}>
+              <div className="modal-panel modal-panel-wide" onClick={(e) => e.stopPropagation()}>
+                <div className="flex justify-between items-center mb-2">
+                  <div>
+                    <span className="badge badge-teal mb-1">{preview.category}</span>
+                    <h3 className="mb-0">{preview.title}</h3>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    aria-label="Close preview"
+                    onClick={() => setPreview(null)}
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                </div>
+                <img
+                  src={preview.dataUrl}
+                  alt={preview.title}
+                  style={{ width: '100%', maxHeight: '68vh', objectFit: 'contain', borderRadius: 8, background: 'var(--g-surface-alt)' }}
+                />
+                {preview.description && <p className="text-sm mt-2 mb-0">{preview.description}</p>}
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </>
@@ -374,40 +377,19 @@ export function TimelinePage() {
 }
 
 export function TeamPage() {
-  const [filter, setFilter] = useState<string>('All');
-  const [selected, setSelected] = useState<Investigator | null>(null);
-
-  const domains = ['All', 'Clinical Research', 'Technical Development', 'Referral Coordination', 'Field Implementation'];
-  const visible = INVESTIGATORS.filter((inv) => filter === 'All' || inv.domainCategory === filter);
+  const visibleStaff = STAFF_PROFILES.filter(
+    (inv) => inv.id !== 'keerthik-varman' && inv.id !== 'sri-bhavatharani',
+  );
 
   return (
     <>
-      <Breadcrumbs trail={[{ label: 'Investigators & Team' }]} />
+      <Breadcrumbs trail={[{ label: 'Investigators & Research Team' }]} />
       <section className="section">
         <div className="container">
-          <div className="section-header">
-            <span className="section-kicker">Multidisciplinary Consortium</span>
-            <h1>Investigators &amp; Research Team</h1>
-            <p className="muted">
-              Verified directly from ICMR Proposal <span className="mono">{PROJECT_META.proposalId}</span>. Initials-based placeholders are used intentionally — no fabricated photographs or private dates of birth are displayed.
-            </p>
-          </div>
-
-          <div className="filter-bar">
-            {domains.map((d) => (
-              <button
-                key={d}
-                type="button"
-                className={`filter-pill ${filter === d ? 'active' : ''}`}
-                onClick={() => setFilter(d)}
-              >
-                {d}
-              </button>
-            ))}
-          </div>
+          <h1 style={{ marginBottom: '1.75rem' }}>Investigators &amp; Research Team</h1>
 
           <div className="grid grid-3">
-            {visible.map((inv) => (
+            {visibleStaff.map((inv) => (
               <article className="card card-hover" key={inv.id}>
                 <div className="flex items-center gap-3 mb-2">
                   <div className="avatar" aria-hidden="true">{inv.initials}</div>
@@ -418,69 +400,42 @@ export function TeamPage() {
                 </div>
                 <div className="flex flex-wrap gap-1 mb-2">
                   <span className="badge badge-navy">{inv.roleCategory}</span>
-                  <span className="badge badge-teal">{inv.domainCategory}</span>
                 </div>
                 <p className="text-sm mb-1" style={{ fontWeight: 600 }}>{inv.designation}</p>
-                <p className="text-xs muted">{inv.department}</p>
-                <button
-                  type="button"
+                <p className="text-xs muted mb-2">{inv.department}</p>
+                {inv.id === 'velprashanth' && (
+                  <p className="text-xs mb-2" style={{ color: 'var(--g-text)' }}>
+                    <strong>Team (Under Guidance):</strong>{' '}
+                    <Link
+                      to="/team/sri-bhavatharani"
+                      style={{ color: 'var(--g-teal)', fontWeight: 600, textDecoration: 'underline' }}
+                    >
+                      Ms. Sri Bhavatharani H
+                    </Link>{' '}
+                    <span className="muted">(PRS-I)</span>
+                  </p>
+                )}
+                {inv.id === 'rajasundari' && (
+                  <p className="text-xs mb-2" style={{ color: 'var(--g-text)' }}>
+                    <strong>Team (Under Guidance):</strong>{' '}
+                    <Link
+                      to="/team/keerthik-varman"
+                      style={{ color: 'var(--g-teal)', fontWeight: 600, textDecoration: 'underline' }}
+                    >
+                      Mr. Keerthik Varman S
+                    </Link>{' '}
+                    <span className="muted">(PTS-II)</span>
+                  </p>
+                )}
+                <Link
+                  to={`/team/${inv.id}`}
                   className="btn btn-outline btn-sm card-footer-action"
-                  onClick={() => setSelected(inv)}
                 >
                   View Full Profile &amp; Responsibilities
-                </button>
+                </Link>
               </article>
             ))}
           </div>
-
-          <div className="grid grid-4 mt-4">
-            {[
-              { t: 'Clinical Research', d: 'Protocol oversight, NGT validation, Red Flag safety governance, and primary Data Custodianship (SMVMCH).' },
-              { t: 'Technical Development', d: 'Software architecture, offline PWA engineering, Session Locks, and siloed non-PHI telemetry (MIT).' },
-              { t: 'Field Implementation', d: 'Qualitative FGDs, experiential pedagogy alignment, Train-the-Trainer support, and cohort tracking (SMVMCH clinical team).' },
-              { t: 'Referral Coordination', d: 'Active tertiary (JIPMER) and district public health (DMHP Villupuram) nodes tracking real-world care footfalls.' },
-            ].map((lane) => (
-              <div className="card" key={lane.t}>
-                <Users size={18} color="#0f766e" aria-hidden="true" />
-                <h3 className="mt-1">{lane.t}</h3>
-                <p className="text-xs muted mb-0">{lane.d}</p>
-              </div>
-            ))}
-          </div>
-
-          {selected && (
-            <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inv-modal-title" onClick={() => setSelected(null)}>
-              <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
-                <div className="flex justify-between items-center mb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="avatar" aria-hidden="true">{selected.initials}</div>
-                    <div>
-                      <h2 id="inv-modal-title" className="mb-0" style={{ fontSize: '1.3rem' }}>{selected.name}</h2>
-                      <p className="text-sm muted mb-0">{selected.designation} · {selected.institution}</p>
-                    </div>
-                  </div>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setSelected(null)} aria-label="Close profile">
-                    <X size={16} aria-hidden="true" />
-                  </button>
-                </div>
-                <div className="flex flex-wrap gap-1 mb-3">
-                  <span className="badge badge-navy">{selected.roleCategory}</span>
-                  <span className="badge badge-teal">{selected.domainCategory}</span>
-                </div>
-                <p className="text-sm"><strong>Department:</strong> {selected.department}</p>
-                <p className="text-sm"><strong>Email (from ICMR proposal):</strong> <a href={`mailto:${selected.email}`} style={{ color: 'var(--g-teal)' }}>{selected.email}</a></p>
-                <h4 className="mt-3 mb-1">Key Expertise</h4>
-                <ul className="text-sm">
-                  {selected.expertise.map((e) => <li key={e}>{e}</li>)}
-                </ul>
-                <h4 className="mt-3 mb-1">Project Responsibilities</h4>
-                <ul className="text-sm">
-                  {selected.responsibilities.map((r) => <li key={r}>{r}</li>)}
-                </ul>
-                {selected.note && <div className="callout mt-3 text-xs">{selected.note}</div>}
-              </div>
-            </div>
-          )}
         </div>
       </section>
     </>

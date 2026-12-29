@@ -496,29 +496,14 @@ export function ResourcesPage() {
   }
 
   const visiblePhotos = photos.filter((p) => catFilter === 'All' || p.category === catFilter);
-  const filteredRefs = AMA_REFERENCES.filter((r) => r.toLowerCase().includes(refSearch.trim().toLowerCase()));
 
   return (
     <>
-      <Breadcrumbs trail={[{ label: 'Gallery & Resources' }]} />
+      <Breadcrumbs trail={[{ label: 'Gallery' }]} />
       <section className="section">
         <div className="container">
-          <div className="section-header">
-            <span className="section-kicker">Field Documentation &amp; References</span>
-            <h1>Gallery &amp; Research Resources</h1>
-            <p className="muted">
-              A dedicated home for real photographs from school visits, educator inquiries, workshops, and project events — alongside searchable AMA references.
-            </p>
-          </div>
-
-          {/* Real Photo Gallery Section */}
           <div className="flex justify-between items-center flex-wrap gap-2 mb-3">
-            <div>
-              <h2 className="mb-1">School Visits &amp; Event Photo Gallery</h2>
-              <p className="text-sm muted mb-0">
-                Upload verified photographs (PNG, JPEG, or WebP) with event details and descriptions. Architecture flow diagrams are located under <Link to="/architecture" style={{ color: 'var(--g-teal)', fontWeight: 600 }}>Technology &amp; Architecture</Link>.
-              </p>
-            </div>
+            <h1 className="mb-0">Gallery</h1>
             <button
               type="button"
               className="btn btn-primary"
@@ -608,26 +593,6 @@ export function ResourcesPage() {
               ))}
             </div>
           )}
-
-          <h2 className="mt-4">AMA References from ICMR Proposal ({filteredRefs.length})</h2>
-          <input
-            type="search"
-            className="input mb-2"
-            style={{ maxWidth: 380 }}
-            placeholder="Filter references by author, journal, year…"
-            aria-label="Filter AMA references"
-            value={refSearch}
-            onChange={(e) => setRefSearch(e.target.value)}
-          />
-          <div className="card">
-            <div className="flex" style={{ flexDirection: 'column', gap: '0.65rem' }}>
-              {filteredRefs.map((r) => (
-                <p key={r} className="text-sm mb-0" style={{ borderBottom: '1px solid var(--g-border)', paddingBottom: '0.55rem' }}>
-                  {r}
-                </p>
-              ))}
-            </div>
-          </div>
 
           {/* Add Photo Modal */}
           {uploadOpen && (
@@ -747,111 +712,41 @@ export function ResourcesPage() {
 }
 
 export function ContactPage() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [institution, setInstitution] = useState('');
-  const [topic, setTopic] = useState('Research Collaboration');
-  const [message, setMessage] = useState('');
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
-  const [feedback, setFeedback] = useState('');
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setStatus('submitting');
-    setFeedback('');
-    try {
-      const res = await apiRequest<{ id: string }>('/contact', {
-        method: 'POST',
-        token: null,
-        body: { name, email, institution: institution || undefined, topic, message },
-      });
-      setStatus('success');
-      setFeedback(`Inquiry saved securely (Reference ID: ${res.id}). Thank you for reaching out.`);
-      setName('');
-      setEmail('');
-      setInstitution('');
-      setMessage('');
-    } catch (err: any) {
-      setStatus('error');
-      setFeedback(err?.message || 'Unable to submit inquiry. Please verify all fields and retry.');
-    }
-  }
-
   return (
     <>
-      <Breadcrumbs trail={[{ label: 'Contact' }]} />
+      <Breadcrumbs trail={[{ label: 'Research Enquiries' }]} />
       <section className="section">
         <div className="container">
-          <div className="section-header">
-            <span className="section-kicker">Institutional Coordination</span>
-            <h1>Contact Project GARIMA</h1>
-            <p className="muted">Connect with the central coordinating hub at Sri Manakula Vinayagar Medical College &amp; Hospital (SMVMCH) regarding research collaboration, ethics queries, or technical documentation.</p>
-          </div>
+          <h1 style={{ marginBottom: '1.5rem' }}>Research Enquiries</h1>
 
-          <div className="grid grid-2">
-            <div className="card card-accent">
-              <h3>Send a Research Inquiry</h3>
-              <form onSubmit={onSubmit} noValidate={false}>
-                <div className="field">
-                  <label htmlFor="c-name">Full Name *</label>
-                  <input id="c-name" className="input" required minLength={2} value={name} onChange={(e) => setName(e.target.value)} />
-                </div>
-                <div className="field">
-                  <label htmlFor="c-email">Email Address *</label>
-                  <input id="c-email" type="email" className="input" required value={email} onChange={(e) => setEmail(e.target.value)} />
-                </div>
-                <div className="field">
-                  <label htmlFor="c-inst">Institution / School</label>
-                  <input id="c-inst" className="input" value={institution} onChange={(e) => setInstitution(e.target.value)} />
-                </div>
-                <div className="field">
-                  <label htmlFor="c-topic">Topic *</label>
-                  <select id="c-topic" className="select" value={topic} onChange={(e) => setTopic(e.target.value)}>
-                    <option>Research Collaboration</option>
-                    <option>School / Educator Inquiry</option>
-                    <option>Clinical Referral Pathway</option>
-                    <option>Technology &amp; Security Review</option>
-                    <option>Ethics &amp; Data Governance</option>
-                  </select>
-                </div>
-                <div className="field">
-                  <label htmlFor="c-msg">Message * (min 10 characters)</label>
-                  <textarea id="c-msg" className="textarea" required minLength={10} value={message} onChange={(e) => setMessage(e.target.value)} />
-                </div>
-
-                {status === 'success' && (
-                  <div className="callout callout-ok mb-2">
-                    <CheckCircle2 size={16} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} aria-hidden="true" />
-                    {feedback}
-                  </div>
-                )}
-                {status === 'error' && <div className="callout callout-warn mb-2">{feedback}</div>}
-
-                <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
-                  <Send size={15} aria-hidden="true" />
-                  {status === 'submitting' ? 'Submitting…' : 'Submit Inquiry'}
-                </button>
-              </form>
-            </div>
-
-            <div className="flex" style={{ flexDirection: 'column', gap: '1rem' }}>
-              <div className="card">
-                <h3>Principal Investigator &amp; Central Hub</h3>
-                <p className="text-sm mb-1"><strong>Dr. Velprashanth Venkatesan</strong></p>
-                <p className="text-sm muted mb-1">Assistant Professor, Department of Psychiatry</p>
-                <p className="text-sm mb-1"><MapPin size={14} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} aria-hidden="true" />Sri Manakula Vinayagar Medical College &amp; Hospital (SMVMCH), Puducherry</p>
-                <p className="text-sm mb-0"><Mail size={14} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} aria-hidden="true" /><a href="mailto:mr.velprashanth@gmail.com" style={{ color: 'var(--g-teal)' }}>mr.velprashanth@gmail.com</a></p>
-              </div>
-              <div className="card">
-                <h3>Technology &amp; Platform Lead</h3>
-                <p className="text-sm mb-1"><strong>Mrs. Rajasundari Thangadurai</strong></p>
-                <p className="text-sm muted mb-1">Assistant Professor, AI &amp; ML Department, Manakula Vinayagar Institute of Technology (MIT)</p>
-                <p className="text-sm mb-0"><Mail size={14} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} aria-hidden="true" /><a href="mailto:trajigopi@gmail.com" style={{ color: 'var(--g-teal)' }}>trajigopi@gmail.com</a></p>
-              </div>
-              <div className="callout callout-navy text-sm">
-                <strong>Not an Emergency Crisis Line:</strong> This research platform does not monitor emergency messages in real time. Adolescents experiencing acute distress should immediately contact a parent, school guardian, qualified doctor, local DMHP/AFHC clinic, or national emergency mental health support services.
-              </div>
-            </div>
+          <div className="card card-accent" style={{ maxWidth: 640, height: 'auto' }}>
+            <h2 style={{ fontSize: '1.2rem', marginBottom: '0.75rem' }}>Principal Investigator &amp; Central Hub</h2>
+            <p className="mb-1" style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--g-navy)' }}>
+              Dr. Velprashanth Venkatesan
+            </p>
+            <p className="text-sm muted mb-2">Assistant Professor, Department of Psychiatry</p>
+            <p
+              className="text-sm mb-2"
+              style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--g-text)' }}
+            >
+              <MapPin size={15} color="#0f766e" aria-hidden="true" />
+              <span>Sri Manakula Vinayagar Medical College &amp; Hospital (SMVMCH), Puducherry</span>
+            </p>
+            <p className="text-sm mb-0">
+              <a
+                href="mailto:mr.velprashanth@gmail.com"
+                style={{
+                  color: 'var(--g-teal)',
+                  fontWeight: 600,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <Mail size={15} aria-hidden="true" />
+                <span>mr.velprashanth@gmail.com</span>
+              </a>
+            </p>
           </div>
         </div>
       </section>

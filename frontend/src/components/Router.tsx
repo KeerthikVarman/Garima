@@ -22,12 +22,13 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const navigate = useCallback((to: string) => {
-    if (to === window.location.pathname) {
+    const pathname = to.split('?')[0] || '/';
+    if (to === window.location.pathname + window.location.search) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     window.history.pushState({}, '', to);
-    setPath(to);
+    setPath(pathname);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 

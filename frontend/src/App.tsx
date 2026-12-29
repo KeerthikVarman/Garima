@@ -5,6 +5,8 @@ import { HomePage, TeamPage, TimelinePage } from './pages/PublicPrimaryPages';
 import { ContactPage, ResourcesPage } from './pages/PublicSecondaryPages';
 import { PlatformWorkflowPage } from './pages/PlatformWorkflowPage';
 import { TechHubPage } from './pages/TechHubPage';
+import { StaffDetailPage } from './pages/StaffDetailPage';
+import { ViewArchivePage } from './pages/ViewArchivePage';
 
 function AppRoutes() {
   const { path } = useRouter();
@@ -13,6 +15,7 @@ function AppRoutes() {
   if (path === '/' || path === '/about') page = <HomePage />;
   else if (path === '/timeline') page = <TimelinePage />;
   else if (path === '/team') page = <TeamPage />;
+  else if (path.startsWith('/team/')) page = <StaffDetailPage staffId={path.replace('/team/', '').split('/')[0]} />;
   else if (path === '/architecture') page = <TechHubPage initialTab="tech" />;
   else if (path === '/medical-research') page = <TechHubPage initialTab="research" />;
   else if (path === '/modules' || path.startsWith('/modules/')) page = <TechHubPage initialTab="modules" />;
@@ -21,6 +24,7 @@ function AppRoutes() {
   else if (path === '/ethics-safety') page = <TechHubPage initialTab="ethics" />;
   else if (path === '/resources') page = <ResourcesPage />;
   else if (path === '/contact') page = <ContactPage />;
+  else if (path === '/view') page = <ViewArchivePage />;
   else if (path === '/platform' || path.startsWith('/platform/')) page = <PlatformWorkflowPage />;
   else {
     page = (

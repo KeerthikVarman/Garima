@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, X, ArrowRight, ChevronRight } from 'lucide-react';
+import { Menu, X, Eye, ChevronRight } from 'lucide-react';
 import { PROJECT_META } from '../data/garimaData';
 import { Link, useRouter } from './Router';
 
@@ -69,8 +69,8 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="nav-actions">
-            <Link to="/platform" className="btn btn-primary btn-sm nav-cta">
-              Workflow <ArrowRight size={13} aria-hidden="true" />
+            <Link to="/view" className="btn btn-primary btn-sm nav-cta">
+              <Eye size={14} aria-hidden="true" /> View
             </Link>
             <button
               type="button"
@@ -97,8 +97,8 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                 {item.fullLabel}
               </Link>
             ))}
-            <Link to="/platform" className="btn btn-primary btn-sm mt-1" onClick={() => setMobileOpen(false)}>
-              Platform Workflow
+            <Link to="/view" className="btn btn-primary btn-sm mt-1" onClick={() => setMobileOpen(false)}>
+              <Eye size={14} aria-hidden="true" /> View Archive
             </Link>
           </div>
         </div>
@@ -130,8 +130,8 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
 
             <div>
               <h4>Quick Access</h4>
+              <Link to="/view">View Collected Records (Feedback, Photos, Bills &amp; Letters)</Link>
               <Link to="/architecture">Technology, Research &amp; Ethics Hub</Link>
-              <Link to="/platform">Platform Workflow Explanation</Link>
               <Link to="/resources">School Visit &amp; Event Photo Gallery</Link>
               <Link to="/contact">Contact Coordinating Hub</Link>
             </div>
